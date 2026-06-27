@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — SecureAuth</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="card">
+  <div class="brand">
+    <div class="brand-icon">
+      <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    </div>
+    <span class="brand-name">SecureAuth</span>
+  </div>
+
+  <h1 class="page-title">Create your account</h1>
+  <p class="page-subtitle">Get started — it only takes a moment.</p>
+
+  <form action="register.php" method="POST" id="registerForm" onsubmit="return validateForm()">
+    <div class="form-group">
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" placeholder="Choose a username" required autocomplete="username">
+    </div>
+
+    <div class="form-group">
+      <label for="email">Email address</label>
+      <input type="email" id="email" name="email" placeholder="you@example.com" required autocomplete="email">
+    </div>
+
+    <div class="form-group">
+      <label for="password">Password</label>
+      <div class="input-wrapper">
+        <input type="password" id="password" name="password" placeholder="Create a strong password" required autocomplete="new-password" oninput="checkStrength(this.value)">
+        <span class="input-icon" onclick="togglePass('password', 'eye1')" title="Toggle visibility">
+          <svg id="eye1" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </span>
+      </div>
+      <div class="password-strength">
+        <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+        <span class="strength-text" id="strengthText">Enter a password</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="confirm">Confirm password</label>
+      <div class="input-wrapper">
+        <input type="password" id="confirm" name="confirm" placeholder="Repeat your password" required autocomplete="new-password">
+        <span class="input-icon" onclick="togglePass('confirm', 'eye2')" title="Toggle visibility">
+          <svg id="eye2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </span>
+      </div>
+      <p class="field-hint">Must be 8+ chars with uppercase, lowercase, number &amp; special character.</p>
+    </div>
+
+    <button type="submit" class="btn-primary" style="margin-top:6px;">Create account</button>
+  </form>
+
+  <div class="signup-row" style="margin-top:20px;">
+    Already have an account? <a href="terminal_login.html">Sign in</a>
+  </div>
+
+  <div class="security-note">
+    <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    Your information is encrypted and secure
+  </div>
+</div>
+
+<script>
+function togglePass(id, iconId) {
+  const input = document.getElementById(id);
+  const icon = document.getElementById(iconId);
+  if (input.type === 'password') {
+    input.type = 'text';
+    icon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+  } else {
+    input.type = 'password';
+    icon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+  }
+}
+
+function checkStrength(val) {
+  const fill = document.getElementById('strengthFill');
+  const text = document.getElementById('strengthText');
+  let score = 0;
+  if (val.length >= 8) score++;
+  if (/[A-Z]/.test(val)) score++;
+  if (/[a-z]/.test(val)) score++;
+  if (/\d/.test(val)) score++;
+  if (/[@$!%*?&]/.test(val)) score++;
+
+  const levels = [
+    { pct: '0%', color: '#e2e0d8', label: 'Enter a password' },
+    { pct: '20%', color: '#e74c3c', label: 'Very weak' },
+    { pct: '40%', color: '#e67e22', label: 'Weak' },
+    { pct: '60%', color: '#f1c40f', label: 'Fair' },
+    { pct: '80%', color: '#2ecc71', label: 'Strong' },
+    { pct: '100%', color: '#16a34a', label: 'Very strong' },
+  ];
+
+  const level = levels[score];
+  fill.style.width = level.pct;
+  fill.style.background = level.color;
+  text.textContent = level.label;
+  text.style.color = score >= 4 ? '#16a34a' : score >= 2 ? '#6b6a66' : '#c0392b';
+}
+
+function validateForm() {
+  const pw = document.getElementById('password').value;
+  const cf = document.getElementById('confirm').value;
+  const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$/;
+
+  if (!regex.test(pw)) {
+    showError('Password must be 8+ characters with uppercase, lowercase, number, and special character.');
+    return false;
+  }
+  if (pw !== cf) {
+    showError('Passwords do not match.');
+    return false;
+  }
+  return true;
+}
+
+function showError(msg) {
+  let el = document.getElementById('formError');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'formError';
+    el.className = 'alert alert-error';
+    el.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span></span>';
+    document.getElementById('registerForm').prepend(el);
+  }
+  el.querySelector('span').textContent = msg;
+  el.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+
+</body>
+</html>
